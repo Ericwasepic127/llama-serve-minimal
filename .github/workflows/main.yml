@@ -5,6 +5,7 @@ on: workflow_dispatch:
 jobs:
  build-x86:
   runs-on: ubuntu-22.04
+  steps:
    - run: git clone https://github.com/ggml-org/llama.cpp llama
    - run: sudo apt update && sudo apt install -y build-essential cmake git
    - run: cd llama && cmake -B build -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_LTO=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_LLGUIDANCE=OFF && cmake --build build --target llama-server -j$(nproc) && strip --strip-all build/bin/llama-server && cp build/bin/llama-server ../llama-server-x86
@@ -12,6 +13,7 @@ jobs:
      with: path: llama-server-x86
  build-arm:
   runs-on: ubuntu-22.04-arm
+  steps:
    - run: git clone https://github.com/ggml-org/llama.cpp llama
    - run: sudo apt update && sudo apt install -y build-essential cmake git
    - run: cd llama && cmake -B build -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_LTO=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_LLGUIDANCE=OFF && cmake --build build --target llama-server -j$(nproc) && strip --strip-all build/bin/llama-server && cp build/bin/llama-server ../llama-server-arm
