@@ -1,0 +1,4 @@
+#!/bin/sh
+
+echo "Probing any kind of llama installable by not CPU"
+cd pwd
