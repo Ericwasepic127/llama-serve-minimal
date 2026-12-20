@@ -1,2 +1,4 @@
 # llama-serve-minimal
 Stripped Llama.cpp build that only has llama serve (llama-server binary) super lightweight
+## Info about this project:
+- This project is mainly created for [TermiAI](https://github.com/Ericwasepic127/TermiAI) whatsover is stripped simple llama-server

@@ -1,4 +1,4 @@
-name: Build Linux Llama (multi)
+name: Build Linux Llama (multi arch)
 
 on:
  workflow_dispatch:

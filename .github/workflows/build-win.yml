@@ -1,0 +1,15 @@
+name: Build Windows Llama
+
+on:
+ workflow_dispatch:
+
+jobs:
+ build-win:
+  runs-on: windows-latest
+  steps:
+   - uses: actions/checkout@v7
+   - run: cmd.exe build.bat
+   - uses: actions/upload-artifact@v7
+     with:
+      path: llama-server-win
+      name: win-build
