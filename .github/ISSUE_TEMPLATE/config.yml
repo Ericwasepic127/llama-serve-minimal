@@ -1,0 +1,9 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and Discussions
+    url: https://github.com/Ericwasepic127/TermiAI/discussions
+    about: Please ask questions and have general discussions here.
+    about: Check the wiki for documentation and guides.
+  - name: Report a Security Vulnerability
+    url: https://github.com/Ericwasepic127/TermiAI/security/advisories/new
+    about: Please report security vulnerabilities using this private form.
