@@ -25,6 +25,6 @@ fi
 cmake --build build -j$(nproc) --target llama-server
 strip --strip-all build/bin/llama-server
 cp build/bin/llama-server "../$NAME"
-chmod 755 $NAME
+chmod 755 "../$NAME"
 
 (ldd $NAME; ls -lh $NAME) || true
