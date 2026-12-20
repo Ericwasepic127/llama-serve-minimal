@@ -22,6 +22,8 @@ else
     fi
 fi
 
+eval $CMD
+
 cmake --build build -j$(nproc) --target llama-server
 strip --strip-all build/bin/llama-server
 cp build/bin/llama-server "../$NAME"
