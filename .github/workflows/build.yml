@@ -1,4 +1,4 @@
-name: Build llama
+name: Build Linux Llama (multi)
 
 on:
  workflow_dispatch:
@@ -20,3 +20,4 @@ jobs:
    - uses: actions/upload-artifact@v7
      with:
       path: ${{ matrix.name }}
+      name: ${{ matrix.artname }}
