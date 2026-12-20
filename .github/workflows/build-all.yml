@@ -1,0 +1,69 @@
+name: Build All Llama!
+
+on:
+ workflow_dispatch:
+ schedule:
+  - cron: '0 0 * * 0'
+
+jobs:
+ check:
+  outputs:
+   needed: ${{ steps.check.outputs.needed }}
+   tag: ${{ steps.check.outputs.tag }}
+  runs-on: ubuntu-22.04-arm
+  steps:
+   - uses: actions/checkout@v7
+   - id: check
+     run: |
+      LATEST=$(sh ./get_tag.sh)
+      TRACKED=$(cat ./tracked.tag 2>/dev/null || echo "none")
+      echo "tag=$LATEST" >> $GITHUB_OUTPUT
+      if [ "$LATEST" != "$TRACKED" ]; then
+       echo "needed=true" >> $GITHUB_OUTPUT
+      else
+       echo "needed=false" >> $GITHUB_OUTPUT
+      fi
+ build-multi:
+  needs: check
+  if: needs.check.outputs.needed == 'true'
+  strategy:
+   matrix:
+    include:
+     - os: ubuntu-22.04
+       name: llama-server-x86
+       artname: x86
+     - os: ubuntu-22.04-arm
+       name: llama-server-arm
+       artname: arm
+  runs-on: ${{ matrix.os }}
+  steps:
+   - uses: actions/checkout@v7
+   - run: sh ./build.sh
+   - uses: actions/upload-artifact@v7
+     with:
+      path: ${{ matrix.name }}
+      name: ${{ matrix.artname }}
+ build-win:
+  needs: check
+  if: needs.check.outputs.needed == 'true'
+  runs-on: windows-latest
+  steps:
+   - uses: actions/checkout@v7
+   - run: .\build.ps1
+   - uses: actions/upload-artifact@v7
+     with:
+      path: llama-server-win.exe
+      name: win
+ release:
+  needs: [build-win, build-multi]
+  runs-on: ubuntu-24.04-arm
+  steps:
+   - uses: actions/checkout@v7
+   - uses: actions/download-artifact@v7
+     with:
+      path: rel
+   - uses: softprops/action-gh-release@v2
+     with:
+      tag_name: ${{ needs.check.outputs.tag }}
+      files: rel/*/*
+   - run: echo "${{ needs.check.outputs.tag }}" > tracked.tag && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com" && git add tracked.tag && (git commit -m "Track llama.cpp ${{ needs.check.outputs.tag }}" || echo "no change") && git push
