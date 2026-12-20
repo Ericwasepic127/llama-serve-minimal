@@ -11,7 +11,7 @@ $env:Path = [System.Environment]::GetEnvironmentVariable('Path','Machine') + ';'
 git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
 Set-Location llama
 
-cmake -B build -G "Visual Studio 17 2022" -A x64 `
+cmake -B build -A x64 `
   -DCMAKE_BUILD_TYPE=MinSizeRel `
   -DBUILD_SHARED_LIBS=OFF `
   -DGGML_NATIVE=OFF `
