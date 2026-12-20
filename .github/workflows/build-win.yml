@@ -11,5 +11,5 @@ jobs:
    - run: .\build.ps1
    - uses: actions/upload-artifact@v7
      with:
-      path: llama-server-win
+      path: llama-server-win.exe
       name: win-build
