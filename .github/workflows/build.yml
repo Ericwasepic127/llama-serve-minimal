@@ -1,0 +1,22 @@
+name: Build llama
+
+on:
+ workflow_dispatch:
+
+jobs:
+ build-multi:
+  strategy:
+   matrix:
+    include:
+     - os: ubuntu-22.04
+       name: llama-server-x86
+       artname: x86-build
+     - os: ubuntu-22.04-arm
+       name: llama-server-arm
+       artname: arm-build
+  runs-on: ${{ matrix.os }}
+  steps:
+   - run: bash build.sh
+   - uses: actions/upload-artifact@v7
+     with:
+      path: ${{ matrix.name }}
