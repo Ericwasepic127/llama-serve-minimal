@@ -1,3 +1,7 @@
+param(
+    [string]$Version = ""
+)
+
 $ErrorActionPreference = 'Stop'
 
 $NAME = 'llama-server-win.exe'
@@ -8,7 +12,18 @@ winget install --id LLVM.LLVM -e --source winget --accept-package-agreements --a
 
 $env:Path = [System.Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path','User')
 
-git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
+} else {
+    $zip = Join-Path $PWD "llama.zip"
+    Invoke-WebRequest -Uri "https://api.github.com/repos/ggml-org/llama.cpp/zipball/$Version" -OutFile $zip
+    Expand-Archive -Path $zip -DestinationPath "llama-tmp" -Force
+    $inner = Get-ChildItem "llama-tmp" -Directory | Select-Object -First 1
+    Move-Item $inner.FullName "llama"
+    Remove-Item $zip -Force
+    Remove-Item "llama-tmp" -Recurse -Force
+}
+
 Set-Location llama
 
 cmake -B build -A x64 `

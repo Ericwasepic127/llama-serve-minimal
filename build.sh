@@ -16,7 +16,7 @@ sudo apt update && sudo apt install -y build-essential cmake git
 if [ -z "$VERSION" ]; then
     git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
 else
-    curl -fsSL "https://api.github.com/repos/ggml-org/llama.cpp/zipball/v1.2.0" | python3 -c "import sys, zipfile, io; zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())).extractall('./llama/')"
+    curl -fsSL "https://api.github.com/repos/ggml-org/llama.cpp/zipball/$VERSION" | python3 -c "import sys, zipfile, io; zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())).extractall('./llama/')"
 fi
 
 cd llama
