@@ -18,10 +18,13 @@ jobs:
       LATEST=$(sh ./get_tag.sh)
       TRACKED=$(cat ./tracked.tag 2>/dev/null || echo "none")
       echo "tag=$LATEST" >> $GITHUB_OUTPUT
+      echo "Tag Latest: $LATEST, Tracked: $TRACKED"
       if [ "$LATEST" != "$TRACKED" ]; then
        echo "needed=true" >> $GITHUB_OUTPUT
+       echo "Update Needed!"
       else
        echo "needed=false" >> $GITHUB_OUTPUT
+       echo "No Update"
       fi
  build-multi:
   needs: check
@@ -38,7 +41,7 @@ jobs:
   runs-on: ${{ matrix.os }}
   steps:
    - uses: actions/checkout@v7
-   - run: sh ./build.sh
+   - run: sh ./build.sh ${{ needs.check.outputs.tag }}
    - uses: actions/upload-artifact@v7
      with:
       path: ${{ matrix.name }}
@@ -49,19 +52,20 @@ jobs:
   runs-on: windows-latest
   steps:
    - uses: actions/checkout@v7
-   - run: .\build.ps1
+   - run: .\build.ps1 ${{ needs.check.outputs.tag }}
    - uses: actions/upload-artifact@v7
      with:
       path: llama-server-win.exe
       name: win
  release:
-  needs: [build-win, build-multi]
+  needs: [build-win, build-multi, check]
   runs-on: ubuntu-24.04-arm
   steps:
    - uses: actions/checkout@v7
    - uses: actions/download-artifact@v7
      with:
       path: rel
+   - run: echo "${{ needs.check.outputs.tag }}"
    - uses: softprops/action-gh-release@v2
      with:
       tag_name: ${{ needs.check.outputs.tag }}

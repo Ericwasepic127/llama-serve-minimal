@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
 
+VERSION="$1"
+
 case "$(uname -m)" in
     (arm64|aarch64) ARCH=arm ;;
     (amd64|x86_64)  ARCH=x86  ;;
@@ -10,7 +12,13 @@ esac
 NAME="llama-server-$ARCH"
 
 sudo apt update && sudo apt install -y build-essential cmake git
-git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
+
+if [ -z "$VERSION" ]; then
+    git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
+else
+    curl -fsSL "https://api.github.com/repos/ggml-org/llama.cpp/zipball/v1.2.0" | python3 -c "import sys, zipfile, io; zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())).extractall('./llama/')"
+fi
+
 cd llama
 
 if [ "$ARCH" = "arm" ]; then
