@@ -26,11 +26,6 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   set -e
   apk add --no-cache build-base cmake linux-headers
 
-  case "$(uname -m)" in
-      (amd64|x86_64) ARCH_OPTS="-DGGML_AVX=ON -DGGML_F16C=ON -DGGML_AVX2=OFF -DGGML_AVX512=OFF" ;;
-      (*) ARCH_OPTS="" ;;
-  esac
-
   C_FLAGS="-Os -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
   CXX_FLAGS="$C_FLAGS -fvisibility-inlines-hidden"
   LD_FLAGS="-static -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,-s -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
@@ -41,7 +36,7 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
     -DGGML_STATIC=ON \
     -DGGML_NATIVE=OFF \
     -DGGML_LTO=ON \
-    -DGGML_CPU_ALL_VARIANTS=OFF \
+    -DGGML_CPU_ALL_VARIANTS=ON \
     -DGGML_BACKEND_DL=OFF \
     -DGGML_OPENMP=OFF \
     -DGGML_CCACHE=OFF \
@@ -67,7 +62,6 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
     -DLLAMA_CURL=OFF \
     -DLLAMA_USE_SYSTEM_GGML=OFF \
     -DLLAMA_BUILD_BORINGSSL=OFF \
-    $ARCH_OPTS \
     -DCMAKE_C_FLAGS="$C_FLAGS" \
     -DCMAKE_CXX_FLAGS="$CXX_FLAGS" \
     -DCMAKE_EXE_LINKER_FLAGS="$LD_FLAGS"
