@@ -11,11 +11,11 @@ esac
 
 NAME="llama-server-$ARCH"
 
-sudo apt update && sudo apt install -y build-essential cmake git
-
-git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
-if ! [ -z "$VERSION" ]; then
-    git checkout "$VERSION"
+sudo apt update && sudo apt install -y build-essential cmake git gh
+if [ -z "$VERSION" ]; then
+    git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
+else
+    gh release download $VERSION -R ggml-org/llama.cpp --archive=zip -O - | bsdtar -xf - --strip-components=1 -C llama
 fi
 
 cat llama/CMakeLists.txt
