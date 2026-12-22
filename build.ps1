@@ -27,11 +27,13 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 
 Set-Location llama
 
-$C_FLAGS = "/O1 /Os /Gw /Gy /GS- /GL /DNDEBUG"
-$CXX_FLAGS = "$C_FLAGS /EHsc"
-$LD_FLAGS = "/LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO /DEBUG:NONE /EMITPOGOPHASEINFO"
+$C_FLAGS = "-O1 -Os -g0 -DNDEBUG"
+$CXX_FLAGS = "$C_FLAGS"
+$LD_FLAGS = "-Wl,--strip-all -Wl,--gc-sections"
 
 cmake -B build `
+  -DCMAKE_C_COMPILER=cc `
+  -DCMAKE_CXX_COMPILER=c++ `
   -DCMAKE_BUILD_TYPE=MinSizeRel `
   -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
   -DBUILD_SHARED_LIBS=OFF `
