@@ -21,6 +21,7 @@ else
     curl --progress-bar -fSL --compressed "https://api.github.com/repos/ggml-org/llama.cpp/zipball/$VERSION" | python3 -c "import sys, zipfile, io; zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())).extractall('./llama/')"
 fi
 
+cat llama/CMakeLists.txt
 cd llama
 
 if [ "$ARCH" = "arm" ]; then
