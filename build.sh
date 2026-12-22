@@ -16,7 +16,7 @@ fi
 
 sudo apt update && sudo apt install -y git gh libarchive-tools upx-ucl
 
-command -v docker >/dev/null 2>&1 || sudo apt install -y docker.io || true
+command -v docker >/dev/null 2>&1 || sudo apt install -y containerd.io || true
 
 if [ -z "$VERSION" ]; then
     git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
