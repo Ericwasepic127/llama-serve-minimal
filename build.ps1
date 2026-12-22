@@ -26,7 +26,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 
 Set-Location llama
 
-cmake -B build -A x64 `
+cmake -B build `
   -DCMAKE_BUILD_TYPE=MinSizeRel `
   -DBUILD_SHARED_LIBS=OFF `
   -DGGML_NATIVE=OFF `
