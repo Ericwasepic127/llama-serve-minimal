@@ -11,7 +11,7 @@ esac
 
 NAME="llama-server-$ARCH"
 
-sudo apt update && sudo apt install -y docker.io git gh libarchive-tools upx-ucl
+sudo apt update && sudo apt install -y git gh libarchive-tools upx-ucl
 
 if [ -z "$VERSION" ]; then
     git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp.git llama
