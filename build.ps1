@@ -68,7 +68,14 @@ cmake -B build `
   -DLLAMA_BUILD_BORINGSSL=OFF `
   -DCMAKE_C_FLAGS_MINSIZEREL="$C_FLAGS" `
   -DCMAKE_CXX_FLAGS_MINSIZEREL="$CXX_FLAGS" `
-  -DCMAKE_EXE_LINKER_FLAGS_MINSIZEREL="$LD_FLAGS"
+  -DCMAKE_EXE_LINKER_FLAGS_MINSIZEREL="$LD_FLAGS" `
+  -DGGML_AVX=ON `
+  -DGGML_F16C=ON `
+  -DGGML_AVX2=OFF `
+  -DGGML_AVX512=OFF ` 
+  -DGGML_FMA=OFF `
+  -DGGML_BMI2=OFF `
+
 
 Remove-Item -Path "ui\apps\chat\dist" -Recurse -Force -ErrorAction SilentlyContinue
 cmake --build build --config MinSizeRel --target llama-server -j $env:NUMBER_OF_PROCESSORS
