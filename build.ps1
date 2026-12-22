@@ -25,8 +25,6 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     Remove-Item "llama-tmp" -Recurse -Force
 }
 
-Remove-Item -Path "llama\ui\apps\chat\dist" -Recurse -Force -ErrorAction SilentlyContinue
-
 Set-Location llama
 
 $C_FLAGS = "/O1 /Os /Gw /Gy /GS- /GL /DNDEBUG"
@@ -41,7 +39,7 @@ cmake -B build `
   -DGGML_NATIVE=OFF `
   -DGGML_LTO=ON `
   -DGGML_CPU_ALL_VARIANTS=ON `
-  -DGGML_BACKEND_DL=OFF `
+  -DGGML_BACKEND_DL=ON `
   -DGGML_OPENMP=OFF `
   -DGGML_CCACHE=OFF `
   -DGGML_RPC=OFF `
@@ -64,15 +62,21 @@ cmake -B build `
   -DLLAMA_OPENSSL=OFF `
   -DLLAMA_LLGUIDANCE=OFF `
   -DLLAMA_CURL=OFF `
+  -DGGML_BACKEND_DL=ON `
   -DLLAMA_USE_SYSTEM_GGML=OFF `
   -DLLAMA_BUILD_BORINGSSL=OFF `
   -DCMAKE_C_FLAGS_MINSIZEREL="$C_FLAGS" `
   -DCMAKE_CXX_FLAGS_MINSIZEREL="$CXX_FLAGS" `
   -DCMAKE_EXE_LINKER_FLAGS_MINSIZEREL="$LD_FLAGS"
 
+Remove-Item -Path "llama\ui\apps\chat\dist" -Recurse -Force -ErrorAction SilentlyContinue
 cmake --build build --config MinSizeRel --target llama-server -j $env:NUMBER_OF_PROCESSORS
 
-$exe = Get-ChildItem -Path build -Recurse -Filter 'llama-server.exe' | Select-Object -First 1
+$exe = Get-Item 'build\bin\llama-server.exe' -ErrorAction SilentlyContinue
+if (-not $exe) {
+    $exe = Get-ChildItem 'build\bin' -Recurse -Filter 'llama-server.exe' |
+        Select-Object -First 1
+}
 if (-not $exe) { throw 'llama-server.exe not found' }
 
 Copy-Item $exe.FullName "..\$NAME" -Force
