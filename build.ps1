@@ -72,7 +72,7 @@ cmake -B build `
   -DGGML_AVX=ON `
   -DGGML_F16C=ON `
   -DGGML_AVX2=OFF `
-  -DGGML_AVX512=OFF ` 
+  -DGGML_AVX512=OFF `
   -DGGML_FMA=OFF `
   -DGGML_BMI2=OFF `
 
