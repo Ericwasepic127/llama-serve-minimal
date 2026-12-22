@@ -11,7 +11,7 @@ esac
 
 NAME="llama-server-$ARCH"
 
-sudo apt update && sudo apt install -y build-essential cmake git gh
+sudo apt update && sudo apt install -y build-essential cmake git gh libarchive-tools
 if [ -z "$VERSION" ]; then
     git clone --depth 1 --single-branch https://github.com/ggml-org/llama.cpp llama
 else
