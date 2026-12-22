@@ -36,7 +36,11 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
     -DGGML_STATIC=ON \
     -DGGML_NATIVE=OFF \
     -DGGML_LTO=ON \
-    -DGGML_CPU_ALL_VARIANTS=ON \
+    -DGGML_CPU_ALL_VARIANTS=OFF \
+    -DGGML_AVX=ON \
+    -DGGML_F16C=ON \
+    -DGGML_AVX2=OFF \
+    -DGGML_AVX512=OFF \
     -DGGML_BACKEND_DL=OFF \
     -DGGML_OPENMP=OFF \
     -DGGML_CCACHE=OFF \

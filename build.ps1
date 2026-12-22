@@ -9,6 +9,7 @@ $NAME = 'llama-server-win.exe'
 winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements --silent
 winget install --id Kitware.CMake -e --source winget --accept-package-agreements --accept-source-agreements --silent
 winget install --id LLVM.LLVM -e --source winget --accept-package-agreements --accept-source-agreements --silent
+winget install --id UPX.UPX -e --source winget --accept-package-agreements --accept-source-agreements --silent
 
 $env:Path = [System.Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path','User')
 
@@ -24,12 +25,25 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     Remove-Item "llama-tmp" -Recurse -Force
 }
 
+Remove-Item -Path "llama\ui\apps\chat\dist" -Recurse -Force -ErrorAction SilentlyContinue
+
 Set-Location llama
+
+$C_FLAGS = "/O1 /Os /Gw /Gy /GS- /GL /DNDEBUG"
+$CXX_FLAGS = "$C_FLAGS /EHsc"
+$LD_FLAGS = "/LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO /DEBUG:NONE /EMITPOGOPHASEINFO"
 
 cmake -B build `
   -DCMAKE_BUILD_TYPE=MinSizeRel `
+  -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
   -DBUILD_SHARED_LIBS=OFF `
   -DGGML_NATIVE=OFF `
+  -DGGML_LTO=ON `
+  -DGGML_CPU_ALL_VARIANTS=OFF `
+  -DGGML_AVX=ON `
+  -DGGML_F16C=ON `
+  -DGGML_AVX2=OFF `
+  -DGGML_AVX512=OFF `
   -DLLAMA_BUILD_SERVER=ON `
   -DLLAMA_BUILD_APP=OFF `
   -DLLAMA_BUILD_TOOLS=ON `
@@ -55,7 +69,10 @@ cmake -B build `
   -DGGML_WEBGPU=OFF `
   -DGGML_OPENVINO=OFF `
   -DLLAMA_USE_SYSTEM_GGML=OFF `
-  -DLLAMA_BUILD_BORINGSSL=OFF
+  -DLLAMA_BUILD_BORINGSSL=OFF `
+  -DCMAKE_C_FLAGS_MINSIZEREL="$C_FLAGS" `
+  -DCMAKE_CXX_FLAGS_MINSIZEREL="$CXX_FLAGS" `
+  -DCMAKE_EXE_LINKER_FLAGS_MINSIZEREL="$LD_FLAGS"
 
 cmake --build build --config MinSizeRel --target llama-server -j $env:NUMBER_OF_PROCESSORS
 
@@ -64,5 +81,8 @@ if (-not $exe) { throw 'llama-server.exe not found' }
 
 Copy-Item $exe.FullName "..\$NAME" -Force
 Set-Location ..
+Remove-Item -Path "llama" -Recurse -Force
 
-$NAME | ForEach-Object { Get-Item $_ | Select-Object Name, Length }
+upx --best --lzma "$NAME"
+
+Get-Item $NAME | Select-Object Name, Length
