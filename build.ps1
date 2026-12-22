@@ -70,7 +70,7 @@ cmake -B build `
   -DCMAKE_CXX_FLAGS_MINSIZEREL="$CXX_FLAGS" `
   -DCMAKE_EXE_LINKER_FLAGS_MINSIZEREL="$LD_FLAGS"
 
-Remove-Item -Path "llama\ui\apps\chat\dist" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "ui\apps\chat\dist" -Recurse -Force -ErrorAction SilentlyContinue
 cmake --build build --config MinSizeRel --target llama-server -j $env:NUMBER_OF_PROCESSORS
 
 $exe = Get-Item 'build\bin\llama-server.exe' -ErrorAction SilentlyContinue

@@ -65,9 +65,16 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
     -DLLAMA_BUILD_BORINGSSL=OFF \
     -DCMAKE_C_FLAGS="$C_FLAGS" \
     -DCMAKE_CXX_FLAGS="$CXX_FLAGS" \
-    -DCMAKE_EXE_LINKER_FLAGS="$LD_FLAGS"
+    -DCMAKE_EXE_LINKER_FLAGS="$LD_FLAGS" \
+    -DGGML_AVX=ON \
+    -DGGML_F16C=ON \
+    -DGGML_AVX2=OFF \
+    -DGGML_AVX512=OFF \
+    -DGGML_FMA=OFF \
+    -DGGML_BMI2=OFF
 
-  rm -rf llama/ui/apps/chat/dist
+
+  rm -rf ui/apps/chat/dist
   cmake --build build -j"$(nproc)" --target llama-server
 
   strip --strip-all \
