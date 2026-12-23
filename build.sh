@@ -89,7 +89,7 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
 cp llama/build/bin/llama-server "./$NAME"
 sudo rm -rf llama/
 
-upx --best --lzma "$NAME"
+upx --best --ultra-brute "$NAME"
 
 chmod 755 "$NAME"
 (file "$NAME"; ldd "$NAME"; ls -lh "$NAME") || true

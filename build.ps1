@@ -91,7 +91,7 @@ Copy-Item $exe.FullName "..\$NAME" -Force
 Set-Location ..
 Remove-Item -Path "llama" -Recurse -Force
 
-upx --best --lzma "$NAME"
+upx --best --ultra-brute "$NAME"
 
 Get-Item $NAME | Select-Object Name, Length
 
