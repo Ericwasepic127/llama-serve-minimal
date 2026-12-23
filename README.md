@@ -1,4 +1,4 @@
-[![Build All Llama!](https://github.com/Ericwasepic127/lsm/actions/workflows/build-all.yml/badge.svg)](https://github.com/Ericwasepic127/lsm/actions/workflows/build-all.yml) [![GitHub Release](https://img.shields.io/github/v/release/Ericwasepic127/lsm)](https://github.com/Ericwasepic127/releases/latest)
+[![Build All Llama!](https://github.com/Ericwasepic127/lsm/actions/workflows/build-all.yml/badge.svg)](https://github.com/Ericwasepic127/lsm/actions/workflows/build-all.yml) [![GitHub Release](https://img.shields.io/github/v/release/Ericwasepic127/lsm)](https://github.com/Ericwasepic127/lsm/releases/latest)
 
 
 # llama-serve-minimal
