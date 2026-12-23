@@ -14,7 +14,9 @@ if [ -n "$LLAMA_BUILD_OUT" ]; then
     NAME="$LLAMA_BUILD_OUT"
 fi
 
-sudo apt update && sudo apt install -y git gh libarchive-tools upx-ucl
+sudo apt update && sudo apt install -y git gh libarchive-tools xz-utils
+UPX_ARCH=$(uname -m | sed "s/x86_64/amd64/;s/aarch64/arm64/")
+curl -fsSL "https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-${UPX_ARCH}_linux.tar.xz" | sudo tar -xJ --strip-components=1 -C /usr/local/bin --wildcards "*/upx"
 
 command -v docker >/dev/null 2>&1 || sudo apt install -y containerd.io || true
 
@@ -84,19 +86,20 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   rm -rf ui/apps/chat/dist
   cmake --build build -j"$(nproc)" --target llama-server
 
+  llvm-nm --print-size --size-sort --radix=d build/bin/llama-server | tail -n 25
   llvm-strip --strip-all \
     -R .comment \
     -R .note \
     -R .note.ABI-tag \
     -R .note.gnu.build-id \
-    -R .gnu.version -R .eh_frame -R .eh_frame_hdr \
+    -R .gnu.version \
     build/bin/llama-server
 '
 
 cp llama/build/bin/llama-server "./$NAME"
 sudo rm -rf llama/
 
-upx --ultra-brute "$NAME"
+upx --ultra-brute "$NAME" && upx -t "$NAME"
 
 chmod 755 "$NAME"
 (file "$NAME"; ldd "$NAME"; ls -lh "$NAME") || true
