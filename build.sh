@@ -30,13 +30,11 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   set -e
   apk add --no-cache build-base cmake linux-headers clang lld llvm
 
-  C_FLAGS="-Oz -flto -mllvm -enable-machine-outliner -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
+  C_FLAGS="-Oz -mavx -mf16c -mno-avx2 -mno-fma -mno-bmi2 -flto -mllvm -enable-machine-outliner -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
   CXX_FLAGS="$C_FLAGS -fvisibility-inlines-hidden -DJSON_NOEXCEPTION -DCPPHTTPLIB_NO_EXCEPTIONS"
-  LD_FLAGS="-fuse-ld=lld -flto -Wl,--lto-O3 -Wl,--lto-partitions=1 -Wl,-O2 -static -Wl,--icf=all -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,-s -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
+  LD_FLAGS="-fuse-ld=lld -flto -Wl,--lto-O3 -Wl,--lto-partitions=1 -Wl,-O2 -static -Wl,--icf=all -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
 
   if [ -f tools/server/public/index.html.gz.hpp ]; then printf "unsigned char index_html_gz[] = {0x1f,0x8b,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};\nunsigned int index_html_gz_len = 20;\n" > tools/server/public/index.html.gz.hpp; fi
-  UNUSED_QUANTS="q4_0|q4_1|q5_0|q5_1|q2_K|q3_K|q5_K|iq1_s|iq1_m|iq2_xxs|iq2_xs|iq2_s|iq3_xxs|iq3_s|iq4_nl|iq4_xs|tq1_0|tq2_0|mxfp4"
-  find ggml/src -type f \( -name "*quants*.c" -o -name "*quants*.cpp" \) -exec sed -i -E "/^(void|size_t)[[:space:]]+(dequantize_row|quantize_row|ggml_vec_dot)_($UNUSED_QUANTS)\([^(]*\)\(/,/^\}/ { /^(void|size_t)[[:space:]]+(dequantize_row|quantize_row|ggml_vec_dot)_($UNUSED_QUANTS)/ { :loop; /\{/! { N; b loop; }; s/\{.*/{ __builtin_trap(); }/; b; }; d; }" {} +
   if [ -d src/models ]; then find src/models -type f -name "*.cpp" ! -name "llama.cpp" ! -name "qwen*.cpp" ! -name "gemma*.cpp" ! -name "phi*.cpp" -exec sed -i -E "/^llm_build_[a-zA-Z0-9_]+::llm_build_[a-zA-Z0-9_]+/,/^\}/ { /^llm_build_/ { :loop; /\{/! { N; b loop; }; s/\{.*/{ __builtin_trap(); }/; b; }; d; }" {} +; fi
   if [ -f common/log.h ]; then sed -i -E "s/^#define LOG_INF\([^)]*\).*/#define LOG_INF(...) ((void)0)/; s/^#define LOG_DBG\([^)]*\).*/#define LOG_DBG(...) ((void)0)/" common/log.h; fi
   cmake -B build \
@@ -86,7 +84,7 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   rm -rf ui/apps/chat/dist
   cmake --build build -j"$(nproc)" --target llama-server
 
-  llvm-nm --print-size --size-sort --radix=d build/bin/llama-server | tail -n 25
+  llvm-nm -C --print-size --size-sort --radix=d build/bin/llama-server | tail -n 30
   llvm-strip --strip-all \
     -R .comment \
     -R .note \
