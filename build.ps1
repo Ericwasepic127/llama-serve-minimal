@@ -75,7 +75,7 @@ cmake -B build `
   -DGGML_AVX512=OFF `
   -DGGML_FMA=OFF `
   -DGGML_BMI2=OFF `
-  -DLLAMA_BUILD_WEBUI=OFF `
+  -DLLAMA_BUILD_UI=OFF `
 
 Remove-Item -Path "ui\apps\chat\dist" -Recurse -Force -ErrorAction SilentlyContinue
 cmake --build build --config MinSizeRel --target llama-server -j $env:NUMBER_OF_PROCESSORS
