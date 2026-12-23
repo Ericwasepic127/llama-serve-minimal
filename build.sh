@@ -26,13 +26,20 @@ else
 fi
 sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   set -e
-  apk add --no-cache build-base cmake linux-headers
+  apk add --no-cache build-base cmake linux-headers clang lld llvm
 
-  C_FLAGS="-Os -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
-  CXX_FLAGS="$C_FLAGS -fvisibility-inlines-hidden"
-  LD_FLAGS="-static -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,-s -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
+  C_FLAGS="-Oz -flto=thin -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-jumps=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
+  CXX_FLAGS="$C_FLAGS -fvisibility-inlines-hidden -fno-rtti -DJSON_NOEXCEPTION -DCPPHTTPLIB_NO_EXCEPTIONS"
+  LD_FLAGS="-fuse-ld=lld -flto=thin -static -Wl,--icf=all -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,-s -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
 
+  if [ -f tools/server/public/index.html.gz.hpp ]; then printf "unsigned char index_html_gz[] = {0x1f,0x8b,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};\nunsigned int index_html_gz_len = 20;\n" > tools/server/public/index.html.gz.hpp; fi
+  UNUSED_QUANTS="q4_0|q4_1|q5_0|q5_1|q2_K|q3_K|q5_K|iq1_s|iq1_m|iq2_xxs|iq2_xs|iq2_s|iq3_xxs|iq3_s|iq4_nl|iq4_xs|tq1_0|tq2_0|mxfp4"
+  find ggml/src -type f \( -name "*quants*.c" -o -name "*quants*.cpp" \) -exec sed -i -E "/^(void|size_t)[[:space:]]+(dequantize_row|quantize_row|ggml_vec_dot)_($UNUSED_QUANTS)\([^(]*\)\(/,/^\}/ { /^(void|size_t)[[:space:]]+(dequantize_row|quantize_row|ggml_vec_dot)_($UNUSED_QUANTS)/ { :loop; /\{/! { N; b loop; }; s/\{.*/{ __builtin_trap(); }/; b; }; d; }" {} +
+  if [ -d src/models ]; then find src/models -type f -name "*.cpp" ! -name "llama.cpp" ! -name "qwen*.cpp" ! -name "gemma*.cpp" ! -name "phi*.cpp" -exec sed -i -E "/^llm_build_[a-zA-Z0-9_]+::llm_build_[a-zA-Z0-9_]+/,/^\}/ { /^llm_build_/ { :loop; /\{/! { N; b loop; }; s/\{.*/{ __builtin_trap(); }/; b; }; d; }" {} +; fi
+  if [ -f common/log.h ]; then sed -i -E "s/^#define LOG_INF\([^)]*\).*/#define LOG_INF(...) ((void)0)/; s/^#define LOG_DBG\([^)]*\).*/#define LOG_DBG(...) ((void)0)/" common/log.h; fi
   cmake -B build \
+    -DCMAKE_C_COMPILER=clang \
+    -DCMAKE_CXX_COMPILER=clang++ \
     -DCMAKE_BUILD_TYPE=MinSizeRel \
     -DBUILD_SHARED_LIBS=OFF \
     -DGGML_STATIC=ON \
@@ -77,19 +84,19 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   rm -rf ui/apps/chat/dist
   cmake --build build -j"$(nproc)" --target llama-server
 
-  strip --strip-all \
+  llvm-strip --strip-all \
     -R .comment \
     -R .note \
     -R .note.ABI-tag \
     -R .note.gnu.build-id \
-    -R .gnu.version \
+    -R .gnu.version -R .eh_frame -R .eh_frame_hdr \
     build/bin/llama-server
 '
 
 cp llama/build/bin/llama-server "./$NAME"
 sudo rm -rf llama/
 
-upx --best --ultra-brute "$NAME"
+upx --best --lzma --ultra-brute "$NAME"
 
 chmod 755 "$NAME"
 (file "$NAME"; ldd "$NAME"; ls -lh "$NAME") || true
