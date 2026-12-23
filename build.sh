@@ -37,6 +37,8 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
 
   if [ -f tools/server/public/index.html.gz.hpp ]; then printf "unsigned char index_html_gz[] = {0x1f,0x8b,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};\nunsigned int index_html_gz_len = 20;\n" > tools/server/public/index.html.gz.hpp; fi
   if [ -d src/models ]; then find src/models -type f -name "*.cpp" ! -name "llama.cpp" ! -name "qwen*.cpp" ! -name "gemma*.cpp" ! -name "phi*.cpp" -exec sed -i -E "/^llm_build_[a-zA-Z0-9_]+::llm_build_[a-zA-Z0-9_]+/,/^\}/ { /^llm_build_/ { :loop; /\{/! { N; b loop; }; s/\{.*/{ __builtin_trap(); }/; b; }; d; }" {} +; fi
+  find common tools/server -type f -name "*.cpp" -exec sed -i -E "s/svr\.Post\(\"\/v1\/messages\"/if(0) svr.Post(\"\/v1\/messages\"/g" {} +
+  find common tools/server -type f -name "*.cpp" -exec sed -i -E "/^common_json server_chat_convert_(anthropic_to_oai|responses_to_chatcmpl)\(/,/^\}/ { /^common_json server_chat_convert_/ { :loop; /\{/! { N; b loop; }; s/\{.*/{ return {}; }/; b; }; d; }" {} +
   if [ -f common/log.h ]; then sed -i -E "s/^#define LOG_INF\([^)]*\).*/#define LOG_INF(...) ((void)0)/; s/^#define LOG_DBG\([^)]*\).*/#define LOG_DBG(...) ((void)0)/" common/log.h; fi
   cmake -B build \
     -DCMAKE_C_COMPILER=clang \
