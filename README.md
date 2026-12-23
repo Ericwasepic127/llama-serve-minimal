@@ -1,3 +1,5 @@
+[![Build All Llama!](https://github.com/Ericwasepic127/lsm/actions/workflows/build-all.yml/badge.svg)](https://github.com/Ericwasepic127/lsm/actions/workflows/build-all.yml)
+
 # llama-serve-minimal
 Stripped Llama.cpp build that only has llama serve (llama-server binary) super lightweight
 ## Info about this project:
