@@ -37,7 +37,7 @@ if [ -z "$LSM_INSTALL_PATH" ]; then
 fi
 
 mkdir -p "$LSM_INSTALL_PATH"
-LOCATION="${LSM_INSTALL_PATH%/}/llama-server"
+LOCATION="${LSM_INSTALL_PATH%/}/lsm"
 LATEST="$(curl -fsSL "https://api.github.com/repos/Ericwasepic127/lsm/releases/latest" | jq -r .tag_name)"
 URL="https://github.com/Ericwasepic127/lsm/releases/download/$LATEST/llama-server-$ARCH"
 
