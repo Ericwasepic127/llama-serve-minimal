@@ -28,9 +28,9 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   set -e
   apk add --no-cache build-base cmake linux-headers clang lld llvm
 
-  C_FLAGS="-Oz -flto=thin -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-jumps=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
+  C_FLAGS="-Oz -flto -mllvm -enable-machine-outliner -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-jumps=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
   CXX_FLAGS="$C_FLAGS -fvisibility-inlines-hidden -fno-rtti -DJSON_NOEXCEPTION -DCPPHTTPLIB_NO_EXCEPTIONS"
-  LD_FLAGS="-fuse-ld=lld -flto=thin -static -Wl,--icf=all -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,-s -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
+  LD_FLAGS="-fuse-ld=lld -flto -Wl,--lto-O3 -Wl,--lto-partitions=1 -Wl,-O2 -static -Wl,--icf=all -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,-s -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
 
   if [ -f tools/server/public/index.html.gz.hpp ]; then printf "unsigned char index_html_gz[] = {0x1f,0x8b,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};\nunsigned int index_html_gz_len = 20;\n" > tools/server/public/index.html.gz.hpp; fi
   UNUSED_QUANTS="q4_0|q4_1|q5_0|q5_1|q2_K|q3_K|q5_K|iq1_s|iq1_m|iq2_xxs|iq2_xs|iq2_s|iq3_xxs|iq3_s|iq4_nl|iq4_xs|tq1_0|tq2_0|mxfp4"
@@ -96,7 +96,7 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
 cp llama/build/bin/llama-server "./$NAME"
 sudo rm -rf llama/
 
-upx --best --lzma --ultra-brute "$NAME"
+upx --ultra-brute "$NAME"
 
 chmod 755 "$NAME"
 (file "$NAME"; ldd "$NAME"; ls -lh "$NAME") || true
