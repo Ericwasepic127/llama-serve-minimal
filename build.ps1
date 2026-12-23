@@ -29,7 +29,7 @@ Set-Location llama
 
 $C_FLAGS = "-O1 -Os -g0 -DNDEBUG"
 $CXX_FLAGS = "$C_FLAGS"
-$LD_FLAGS = "-Wl,--strip-all -Wl,--gc-sections"
+$LD_FLAGS = "-static -static-libgcc -static-libstdc++ -Wl,--strip-all -Wl,--gc-sections"
 
 cmake -B build `
   -DCMAKE_C_COMPILER=cc `

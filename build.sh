@@ -33,7 +33,7 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   ARCH_FLAGS=""; [ "$(uname -m)" = "x86_64" ] && ARCH_FLAGS="-mavx -mf16c -mno-avx2 -mno-fma -mno-bmi2"
   C_FLAGS="-Oz $ARCH_FLAGS -flto -mllvm -enable-machine-outliner -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
   CXX_FLAGS="$C_FLAGS -fvisibility-inlines-hidden -DJSON_NOEXCEPTION -DCPPHTTPLIB_NO_EXCEPTIONS"
-  LD_FLAGS="-fuse-ld=lld -flto -Wl,--lto-O3 -Wl,--lto-partitions=1 -Wl,-O2 -static -Wl,--icf=all -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
+  LD_FLAGS="-fuse-ld=lld -flto -Wl,--lto-O3 -Wl,--lto-partitions=1 -Wl,-O2 -static -Wl,--icf=all -Wl,-s -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
 
   if [ -f tools/server/public/index.html.gz.hpp ]; then printf "unsigned char index_html_gz[] = {0x1f,0x8b,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};\nunsigned int index_html_gz_len = 20;\n" > tools/server/public/index.html.gz.hpp; fi
   find common tools/server -type f -name "*.cpp" -exec sed -i -E "s/svr\.Post\(\"\/v1\/messages\"/if(0) svr.Post(\"\/v1\/messages\"/g" {} \;
@@ -86,7 +86,6 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   rm -rf ui/apps/chat/dist
   cmake --build build -j"$(nproc)" --target llama-server
 
-  llvm-nm -C --print-size --size-sort --radix=d build/bin/llama-server | tail -n 30
   llvm-strip --strip-all \
     -R .comment \
     -R .note \
