@@ -30,7 +30,8 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
   set -e
   apk add --no-cache build-base cmake linux-headers clang lld llvm
 
-  C_FLAGS="-Oz -mavx -mf16c -mno-avx2 -mno-fma -mno-bmi2 -flto -mllvm -enable-machine-outliner -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
+  ARCH_FLAGS=""; [ "$(uname -m)" = "x86_64" ] && ARCH_FLAGS="-mavx -mf16c -mno-avx2 -mno-fma -mno-bmi2"
+  C_FLAGS="-Oz $ARCH_FLAGS -flto -mllvm -enable-machine-outliner -fno-plt -fno-semantic-interposition -fomit-frame-pointer -falign-functions=1 -falign-loops=1 -ffunction-sections -fdata-sections -fvisibility=hidden -fno-unwind-tables -fno-asynchronous-unwind-tables -fmerge-all-constants -fno-ident -fno-stack-protector"
   CXX_FLAGS="$C_FLAGS -fvisibility-inlines-hidden -DJSON_NOEXCEPTION -DCPPHTTPLIB_NO_EXCEPTIONS"
   LD_FLAGS="-fuse-ld=lld -flto -Wl,--lto-O3 -Wl,--lto-partitions=1 -Wl,-O2 -static -Wl,--icf=all -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -Wl,--hash-style=gnu -Wl,-z,norelro"
 
