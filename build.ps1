@@ -27,7 +27,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 
 Set-Location llama
 
-$C_FLAGS = "-O1 -Os -g0 -DNDEBUG"
+$C_FLAGS = "-O1 -Os -g0 -DNDEBUG -mstackrealign -Wa,-muse-unaligned-vector-move"
 $CXX_FLAGS = "$C_FLAGS"
 $LD_FLAGS = "-static -static-libgcc -static-libstdc++ -Wl,--strip-all -Wl,--gc-sections"
 
