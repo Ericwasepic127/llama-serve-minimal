@@ -47,7 +47,7 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
     -DGGML_STATIC=ON \
     -DGGML_NATIVE=OFF \
     -DGGML_LTO=ON \
-    -DGGML_CPU_ALL_VARIANTS=OFF \
+    -DGGML_CPU_ALL_VARIANTS=ON \
     -DGGML_OPENMP=OFF \
     -DGGML_CCACHE=OFF \
     -DGGML_RPC=OFF \
@@ -80,9 +80,7 @@ sudo docker run --rm -v "$PWD/llama:/src" -w /src alpine:latest sh -c '
     -DGGML_AVX2=OFF \
     -DGGML_AVX512=OFF \
     -DGGML_FMA=OFF \
-    -DGGML_BMI2=OFF \
-    -DLLAMA_BUILD_UI=OFF
-
+    -DGGML_BMI2=OFF
   rm -rf ui/apps/chat/dist
   cmake --build build -j"$(nproc)" --target llama-server
 
